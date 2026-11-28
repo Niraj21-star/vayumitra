@@ -45,13 +45,16 @@
         <a href="#" class="vm-nav-link" data-page="resolved" onclick="showPage('resolved'); return false;">
           <i data-lucide="check-circle" class="vm-nav-icon"></i> Resolved
         </a>
+        <a href="#" class="vm-nav-link" data-page="guide" onclick="showPage('guide'); return false;">
+          <i data-lucide="wind" class="vm-nav-icon"></i> Air Guide
+        </a>
         <a href="#" class="vm-nav-link" data-page="login" onclick="showPage('login'); return false;">
           <i data-lucide="shield" class="vm-nav-icon"></i> Admin
         </a>
       </nav>
 
       <div class="vm-header-actions">
-        <button class="vm-theme-toggle" id="theme-toggle" title="Toggle theme">
+        <button class="vm-theme-toggle" id="theme-toggle" title="Toggle theme" aria-label="Toggle colour theme">
           <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
           <svg class="icon-moon" style="display:none" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
@@ -142,15 +145,15 @@
         <form id="reportForm">
           <div class="vm-grid-2">
             <div class="vm-field">
-              <label class="vm-label">Colony / Area <span class="vm-required">*</span></label>
+              <label class="vm-label" for="colony">Colony / Area <span class="vm-required">*</span></label>
               <input class="vm-input" type="text" id="colony" required placeholder="e.g. Vasant Kunj" />
             </div>
             <div class="vm-field">
-              <label class="vm-label">Mobile Number <span class="vm-optional">(Optional)</span></label>
+              <label class="vm-label" for="mobile">Mobile Number <span class="vm-optional">(Optional)</span></label>
               <input class="vm-input" type="tel" id="mobile" placeholder="10-digit number" />
             </div>
             <div class="vm-field vm-field-full">
-              <label class="vm-label">Issue Category <span class="vm-required">*</span></label>
+              <label class="vm-label" for="category">Issue Category <span class="vm-required">*</span></label>
               <select class="vm-input vm-select" id="category" required>
                 <option value="">Select a category</option>
                 <option value="Open Construction Dust"> Open Construction Dust</option>
@@ -163,11 +166,11 @@
               </select>
             </div>
             <div class="vm-field vm-field-full">
-              <label class="vm-label">Detailed Description <span class="vm-required">*</span></label>
+              <label class="vm-label" for="description">Detailed Description <span class="vm-required">*</span></label>
               <textarea class="vm-input" id="description" required placeholder="Explain the severity and frequency of the issue..." rows="4"></textarea>
             </div>
             <div class="vm-field vm-field-full">
-              <label class="vm-label">Visual Evidence <span class="vm-required">*</span></label>
+              <label class="vm-label" for="imageInput">Visual Evidence <span class="vm-required">*</span></label>
               <div class="vm-upload-zone" id="uploadZone" onclick="document.getElementById('imageInput').click()">
                 <input type="file" id="imageInput" accept="image/*" hidden required />
                 <div class="vm-upload-icon-wrap">
@@ -253,6 +256,78 @@
     </section>
 
     <!-- ==================== TRACK PAGE ==================== -->
+    <section id="guide-page" class="page-section">
+      <div class="vm-guide-hero">
+        <span class="vm-chip">FAMILY AIR GUIDE</span>
+        <h1 class="vm-page-title">Know Your Air.</h1>
+        <p class="vm-guide-sub">Winter smog hits families first: children, grandparents, and anyone with asthma. Enter today's AQI, pick who you are planning for, and get clear guidance for the day. Then help fix the source: if you see garbage burning, dust or smoke in your area, report it on the Report page.</p>
+      </div>
+
+      <div class="vm-guide-card">
+        <h2 class="vm-section-title">What should we do today?</h2>
+        <div class="vm-guide-form">
+          <div class="vm-guide-field">
+            <label class="vm-label" for="aqiInput">Today's AQI (0 to 500)</label>
+            <input type="number" id="aqiInput" class="vm-input" min="0" max="500" placeholder="e.g. 285" inputmode="numeric" />
+          </div>
+          <div class="vm-guide-field">
+            <label class="vm-label" for="aqiGroup">Planning for</label>
+            <select id="aqiGroup" class="vm-input">
+              <option value="general">Whole family</option>
+              <option value="children">Young children</option>
+              <option value="elderly">Elderly parents</option>
+              <option value="asthma">Someone with asthma</option>
+              <option value="pregnancy">Pregnancy</option>
+            </select>
+          </div>
+          <button type="button" class="btn-vm btn-vm-primary" onclick="showAqiAdvice()">Show guidance</button>
+        </div>
+        <div class="vm-guide-bands" role="group" aria-label="AQI bands">
+          <button type="button" class="vm-band-chip" style="--band:#00b050" onclick="pickAqiBand(25)">Good 0-50</button>
+          <button type="button" class="vm-band-chip" style="--band:#92d050" onclick="pickAqiBand(75)">Satisfactory 51-100</button>
+          <button type="button" class="vm-band-chip" style="--band:#e6c700" onclick="pickAqiBand(150)">Moderate 101-200</button>
+          <button type="button" class="vm-band-chip" style="--band:#ff7e00" onclick="pickAqiBand(250)">Poor 201-300</button>
+          <button type="button" class="vm-band-chip" style="--band:#ff0000" onclick="pickAqiBand(350)">Very Poor 301-400</button>
+          <button type="button" class="vm-band-chip" style="--band:#99004d" onclick="pickAqiBand(450)">Severe 401-500</button>
+        </div>
+        <div id="aqiResult" class="vm-guide-result" aria-live="polite"></div>
+      </div>
+
+      <div class="vm-guide-grid">
+        <div class="vm-guide-card">
+          <h2 class="vm-section-title">Winter smog morning routine</h2>
+          <ul class="vm-guide-list">
+            <li>Check the AQI before anyone steps out; smog is densest before 9 AM.</li>
+            <li>Postpone morning walks and outdoor exercise when AQI is above 200.</li>
+            <li>Children and elderly family members wear a well-fitted N95/KN95 mask outdoors on Poor or worse days.</li>
+            <li>Keep bedroom windows closed overnight on high-AQI days; ventilate briefly around midday when air is usually cleanest.</li>
+            <li>School run: prefer a covered vehicle or mask up; avoid waiting at busy, dusty junctions.</li>
+          </ul>
+        </div>
+        <div class="vm-guide-card">
+          <h2 class="vm-section-title">Cleaner indoor air</h2>
+          <ul class="vm-guide-list">
+            <li>Run an air purifier in bedrooms if you have one; keep doors closed while it runs.</li>
+            <li>No smoking indoors, and go easy on incense sticks, dhoop and mosquito coils on bad-air days.</li>
+            <li>Wet-mop floors instead of dry sweeping so settled dust is not thrown back into the air.</li>
+            <li>Use the kitchen exhaust while cooking and keep the bathroom vent on after showers to control moisture and mould.</li>
+            <li>Houseplants help mood, not AQI; they are not a substitute for ventilation or filtration.</li>
+          </ul>
+        </div>
+        <div class="vm-guide-card">
+          <h2 class="vm-section-title">Low-emission habits that add up</h2>
+          <ul class="vm-guide-list">
+            <li>Never burn garbage or dry leaves, and report open burning near you on the Report page: it is a direct, fixable source.</li>
+            <li>Walk, cycle or share rides for short trips; switch off the engine at long signals instead of idling.</li>
+            <li>Keep vehicles serviced; a smoking exhaust is a reportable violation.</li>
+            <li>Ask construction sites near you to cover debris and sprinkle water; report uncovered dust piles.</li>
+            <li>Endorse unresolved reports on the Unresolved page to push the worst hotspots up the queue.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="vm-guide-note">Guidance follows the Indian National AQI (CPCB) bands and is general information for families, not medical advice. In an emergency, contact your doctor or local emergency services.</p>
+    </section>
+
     <section id="track-page" class="page-section">
       <div class="vm-page-hero">
         <span class="vm-pill">Report Status</span>
@@ -274,7 +349,7 @@
         <div class="vm-track-card">
           <div class="vm-track-image-col">
             <div id="trackImageContainer" style="display:none;height:100%;">
-              <img id="trackImage" src="" alt="Report Image" style="width:100%;height:100%;object-fit:cover;" />
+              <img id="trackImage" src="" alt="Report Image" loading="lazy" style="width:100%;height:100%;object-fit:cover;" />
             </div>
             <div class="vm-track-status-badge" id="trackStatusBadge">
               <span class="vm-status-dot"></span>
@@ -431,11 +506,11 @@
           <p class="vm-login-sub">Administrator Dashboard</p>
           <form id="loginForm" onsubmit="handleLogin(event)" style="margin-top:28px;">
             <div class="vm-field">
-              <label class="vm-label">Username</label>
+              <label class="vm-label" for="username">Username</label>
               <input class="vm-input" type="text" id="username" required autocomplete="username" />
             </div>
             <div class="vm-field" style="margin-top:16px;">
-              <label class="vm-label">Password</label>
+              <label class="vm-label" for="password">Password</label>
               <input class="vm-input" type="password" id="password" required autocomplete="current-password" />
             </div>
             <button type="submit" class="btn-vm btn-vm-primary btn-vm-full btn-vm-lg" style="margin-top:28px;">
@@ -554,6 +629,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="aqi-guide.js"></script>
   <script src="script.js"></script>
   <script>
     // Init Lucide icons after DOM is ready

@@ -3,6 +3,31 @@ const SUPABASE_URL = "https://rlhraypfhiwavkytfojv.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJsaHJheXBmaGl3YXZreXRmb2p2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ1MzM2MDIsImV4cCI6MjA5MDEwOTYwMn0.AGg_c-USv8otP2qVoe6aLlNowrH0cp3M5gQQisYi-As";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+/**
+ * Vayu Mitra — City Pollution Reporter (front-end logic)
+ *
+ * Structure:
+ *   - Report flow: form handling, photo preview, geolocation, submit to Supabase
+ *   - Public boards: home stats, Unresolved / Resolved lists, Leaflet hotspot maps
+ *   - Tracking: acknowledgement-number lookup
+ *   - Admin: role-gated dashboard (prototype gate, see SECURITY.md), status updates
+ *   - Air Guide: AQI band guidance for families (data/logic in aqi-guide.js)
+ *
+ * Security note: every citizen-submitted field is passed through escapeHtml()
+ * before it is inserted into the DOM, so stored report text cannot inject
+ * markup or script (stored XSS). See SECURITY.md for the full model.
+ */
+
+/** Escape a value for safe insertion into HTML (text or attribute context). */
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 let allReports = [];
 let currentFilter = "ALL";
 let currentUnresolvedFilter = "ALL";
@@ -265,7 +290,7 @@ function showPage(page) {
     document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
     document.getElementById(page + '-page').classList.add('active');
 
-    const navMap = { 'home': 0, 'track': 1, 'unresolved': 2, 'resolved': 3, 'login': 4 };
+    const navMap = { 'home': 0, 'track': 1, 'unresolved': 2, 'resolved': 3, 'guide': 4, 'login': 5 };
     if (navMap[page] !== undefined) {
         document.querySelectorAll('.nav-btn')[navMap[page]]?.classList.add('active');
     }
@@ -358,32 +383,32 @@ function displayDashboardReports(reports) {
         
         li.innerHTML = `
             <div class="report-header"> 
-                <div class="report-title">📍 ${report.issue_category}</div> 
+                <div class="report-title">📍 ${escapeHtml(report.issue_category)}</div> 
                 <div>
-                    <span class="report-status ${report.status.toLowerCase().replace(' ', '-')}">${report.status}</span> 
-                    <span class="vm-pill" style="margin-left: 8px; font-size: 0.65rem; padding: 4px 8px; background: var(--c-primary); color: white;">Dept: ${report.assigned_department || 'MCD'}</span>
+                    <span class="report-status ${escapeHtml(report.status.toLowerCase().replace(' ', '-'))}">${escapeHtml(report.status)}</span> 
+                    <span class="vm-pill" style="margin-left: 8px; font-size: 0.65rem; padding: 4px 8px; background: var(--c-primary); color: white;">Dept: ${escapeHtml(report.assigned_department || 'MCD')}</span>
                 </div>
             </div> 
             <div class="report-details"> 
-                <div class="report-detail"><strong>Colony:</strong> ${report.colony}</div> 
-                <div class="report-detail"><strong>ID:</strong> ${report.id}</div> 
+                <div class="report-detail"><strong>Colony:</strong> ${escapeHtml(report.colony)}</div> 
+                <div class="report-detail"><strong>ID:</strong> ${escapeHtml(report.id)}</div> 
                 <div class="report-detail"><strong>Upvotes:</strong> 👍 ${report.upvotes}</div> 
                 <div class="report-detail"><strong>Date:</strong> ${new Date(report.timestamp).toLocaleDateString()}</div> 
             </div> 
-            <p style="color: var(--text-secondary); margin: 12px 0;">${report.description}</p> 
+            <p style="color: var(--text-secondary); margin: 12px 0;">${escapeHtml(report.description)}</p> 
             
             <div class="report-image"> 
-                <img src="${report.image_url}" alt="Report Image" onerror="this.style.display='none'"> 
+                <img src="${escapeHtml(report.image_url)}" alt="Report Image" onerror="this.style.display='none'"> 
             </div> 
             
             <div class="report-actions"> 
-                <select class="status-select" data-id="${report.id}" data-lat="${report.latitude}" data-lng="${report.longitude}" style="padding: 10px 14px; border: 2px solid var(--border-color); border-radius: 10px; font-weight: 600; background: var(--bg-input); color: var(--text-primary);"> 
+                <select class="status-select" data-id="${escapeHtml(report.id)}" data-lat="${report.latitude}" data-lng="${report.longitude}" style="padding: 10px 14px; border: 2px solid var(--border-color); border-radius: 10px; font-weight: 600; background: var(--bg-input); color: var(--text-primary);"> 
                     <option ${report.status === 'Pending' ? 'selected' : ''} value="Pending">Pending</option> 
                     <option ${report.status === 'Under Review' ? 'selected' : ''} value="Under Review">Under Review</option> 
                     <option ${report.status === 'Resolved' ? 'selected' : ''} value="Resolved">Resolved</option> 
                 </select> 
                 <button class="btn-vm btn-vm-secondary btn-vm-sm" onclick="navigateToLocation(${report.latitude}, ${report.longitude})">🗺️ Navigate</button> 
-                <button class="btn-vm btn-vm-danger btn-vm-sm" onclick="deleteReport('${report.id}')">🗑️ Delete</button> 
+                <button class="btn-vm btn-vm-danger btn-vm-sm" onclick="deleteReport('${escapeHtml(report.id)}')">🗑️ Delete</button> 
             </div>`;
         list.appendChild(li);
     });
@@ -417,17 +442,17 @@ function displayUnresolvedReports(reports) {
         li.className = 'report-item';
         li.innerHTML = `
             <div class="report-header"> 
-                <div class="report-title">📍 ${report.issue_category}</div> 
-                <span class="report-status ${report.status.toLowerCase().replace(' ', '-')}">${report.status}</span> 
+                <div class="report-title">📍 ${escapeHtml(report.issue_category)}</div> 
+                <span class="report-status ${escapeHtml(report.status.toLowerCase().replace(' ', '-'))}">${escapeHtml(report.status)}</span> 
             </div> 
             <div class="report-details"> 
-                <div class="report-detail"><strong>Colony:</strong> ${report.colony}</div> 
-                <div class="report-detail"><strong>ID:</strong> ${report.id}</div> 
+                <div class="report-detail"><strong>Colony:</strong> ${escapeHtml(report.colony)}</div> 
+                <div class="report-detail"><strong>ID:</strong> ${escapeHtml(report.id)}</div> 
                 <div class="report-detail"><strong>Endorsement:</strong> ${report.upvotes}</div> 
             </div> 
-            <p style="color: var(--text-secondary); margin: 12px 0;">${report.description}</p> 
+            <p style="color: var(--text-secondary); margin: 12px 0;">${escapeHtml(report.description)}</p> 
             <div class="vote-buttons"> 
-                <button class="vote-btn upvote" onclick="upvoteReport('${report.id}')">👍 Endorse (${report.upvotes})</button> 
+                <button class="vote-btn upvote" onclick="upvoteReport('${escapeHtml(report.id)}')">👍 Endorse (${report.upvotes})</button> 
                 <button class="btn btn-secondary" onclick="navigateToLocation(${report.latitude}, ${report.longitude})">🗺️ Navigate</button> 
             </div>`;
         list.appendChild(li);
@@ -455,17 +480,17 @@ function displayResolvedReports(reports) {
         li.className = 'report-item';
         li.innerHTML = `
             <div class="report-header"> 
-                <div class="report-title">📍 ${report.issue_category}</div> 
+                <div class="report-title">📍 ${escapeHtml(report.issue_category)}</div> 
                 <span class="report-status resolved">✓ Resolved</span> 
             </div> 
             <div class="report-details"> 
-                <div class="report-detail"><strong>Colony:</strong> ${report.colony}</div> 
-                <div class="report-detail"><strong>ID:</strong> ${report.id}</div> 
+                <div class="report-detail"><strong>Colony:</strong> ${escapeHtml(report.colony)}</div> 
+                <div class="report-detail"><strong>ID:</strong> ${escapeHtml(report.id)}</div> 
                 <div class="report-detail"><strong>Resolved:</strong> ${new Date(report.timestamp).toLocaleDateString()}</div> 
             </div> 
-            <p style="color: var(--text-secondary); margin: 12px 0;">${report.description}</p> 
+            <p style="color: var(--text-secondary); margin: 12px 0;">${escapeHtml(report.description)}</p> 
             <div class="report-image"> 
-                <img src="${report.image_url}" alt="Report Image" onerror="this.style.display='none'"> 
+                <img src="${escapeHtml(report.image_url)}" alt="Report Image" onerror="this.style.display='none'"> 
             </div>`;
         list.appendChild(li);
     });
@@ -507,17 +532,17 @@ function searchResolved() {
         li.className = 'report-item';
         li.innerHTML = `
             <div class="report-header"> 
-                <div class="report-title">📍 ${report.issue_category}</div> 
+                <div class="report-title">📍 ${escapeHtml(report.issue_category)}</div> 
                 <span class="report-status resolved">✓ Resolved</span> 
             </div> 
             <div class="report-details"> 
-                <div class="report-detail"><strong>Colony:</strong> ${report.colony}</div> 
-                <div class="report-detail"><strong>ID:</strong> ${report.id}</div> 
+                <div class="report-detail"><strong>Colony:</strong> ${escapeHtml(report.colony)}</div> 
+                <div class="report-detail"><strong>ID:</strong> ${escapeHtml(report.id)}</div> 
                 <div class="report-detail"><strong>Resolved:</strong> ${new Date(report.timestamp).toLocaleDateString()}</div> 
             </div> 
-            <p style="color: var(--text-secondary); margin: 12px 0;">${report.description}</p> 
+            <p style="color: var(--text-secondary); margin: 12px 0;">${escapeHtml(report.description)}</p> 
             <div class="report-image"> 
-                <img src="${report.image_url}" alt="Report Image" onerror="this.style.display='none'"> 
+                <img src="${escapeHtml(report.image_url)}" alt="Report Image" onerror="this.style.display='none'"> 
             </div>`;
         list.appendChild(li);
     });
@@ -662,4 +687,29 @@ function showToast(message, type = 'success') {
     toastMessage.textContent = message;
     toast.classList.add('show');
     setTimeout(() => { toast.classList.remove('show'); }, 3000);
+}
+// ===== Air Guide (Challenge 06: family air-quality guidance) =====
+/** Fill the AQI input from a band chip and show that band's guidance. */
+function pickAqiBand(representativeAqi) {
+    const input = document.getElementById('aqiInput');
+    if (input) input.value = representativeAqi;
+    showAqiAdvice();
+}
+
+/** Render band + per-group guidance for the entered AQI into #aqiResult. */
+function showAqiAdvice() {
+    const result = document.getElementById('aqiResult');
+    if (!result || !window.VM_AQI) return;
+    const aqi = document.getElementById('aqiInput')?.value;
+    const group = document.getElementById('aqiGroup')?.value || 'general';
+    const out = window.VM_AQI.adviceFor(aqi, group);
+    if (!out) {
+        result.innerHTML = '<p class="vm-guide-warn">Please enter an AQI value between 0 and 500.</p>';
+        return;
+    }
+    result.innerHTML = `
+        <div class="vm-guide-band" style="border-left: 6px solid ${out.color}">
+            <strong>${escapeHtml(out.band)}</strong> &mdash; ${escapeHtml(out.summary)}
+        </div>
+        <p class="vm-guide-advice">${escapeHtml(out.advice)}</p>`;
 }

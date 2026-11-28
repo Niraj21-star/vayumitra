@@ -914,3 +914,25 @@ body.dark-mode .report-details { background:rgba(255,255,255,0.04); }
         margin-left: auto; /* Pushes actions to the right */
     }
 }
+/* ===== Air Guide page (added for Challenge 06 alignment) ===== */
+.vm-guide-hero { padding: 48px 24px 8px; max-width: 900px; margin: 0 auto; }
+.vm-guide-sub { color: var(--text-secondary); font-size: 1.05rem; line-height: 1.65; margin-top: 12px; }
+.vm-guide-card { background: var(--c-surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 20px; padding: 28px; margin: 24px auto; max-width: 900px; box-shadow: 0 4px 24px rgba(16, 42, 90, 0.06); }
+.vm-guide-grid { max-width: 900px; margin: 0 auto; }
+.vm-guide-grid .vm-guide-card { margin: 16px auto; }
+.vm-guide-form { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; margin-top: 16px; }
+.vm-guide-field { flex: 1 1 200px; }
+.vm-guide-bands { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.vm-band-chip { border: 2px solid var(--band); background: transparent; color: var(--text-primary); border-radius: 999px; padding: 8px 14px; font-weight: 600; cursor: pointer; }
+.vm-band-chip:hover, .vm-band-chip:focus-visible { background: var(--band); color: #10233f; }
+.vm-guide-result { margin-top: 20px; }
+.vm-guide-band { background: var(--c-surface-muted, #f3f6fb); border-radius: 12px; padding: 14px 16px; }
+.vm-guide-advice { margin-top: 12px; line-height: 1.65; color: var(--text-secondary); }
+.vm-guide-warn { color: #b91c1c; font-weight: 600; }
+.vm-guide-list { margin: 12px 0 0 20px; line-height: 1.7; color: var(--text-secondary); }
+.vm-guide-note { max-width: 900px; margin: 8px auto 48px; padding: 0 24px; color: var(--text-secondary); font-size: 0.9rem; }
+
+/* Visible keyboard focus across the app (accessibility) */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--c-primary, #0b4ea2); outline-offset: 2px;
+}
