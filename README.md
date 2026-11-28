@@ -1,36 +1,35 @@
-# VayuMitra — Urban Air Quality Assistant
+# Vayu Mitra — City Pollution Reporter
 
 Built for **PromptWars: Virtual, Main Challenge 06 — Urban Air Quality Assistant** (Hack2skill × Google for Developers).
 
-Winter smog is when families need air advice most and get it least: a single AQI number on a weather app does not tell a parent whether the kids can play outside, or a son whether his father's morning walk is safe today. VayuMitra turns live air data into decisions.
+Live app: https://vayumitra.vercel.app
 
-## What it does
+## The problem
 
-- **Live AQI for any city** — current US AQI, PM2.5, PM10, NO₂ and Ozone from the Open-Meteo Air Quality API (CAMS), no API key, no login wall. Search any city or use device location; one-tap chips for 12 Indian metros.
-- **Cleanest outdoor window** — scans today's hourly AQI forecast and names the best hour for walks, play and ventilating the house.
-- **Family plan generator** — pick who is at home (young children, elderly parents, asthma, pregnancy, morning exercisers, commuters) and get a routine tuned to the live reading: outdoor rules, mask guidance, indoor steps, and one low-emission win for the day.
-- **Ask Vayu** — a conversational assistant that answers everyday questions (masks, purifiers, kids playing outside, houseplants, why winter smog happens, what AQI means) grounded in the city's live reading, not generic text.
-- **Indoor air playbook** — what actually works (ventilation timing, wet mopping, cooking smoke control, purifier placement) including the honest note that houseplants do not purify a room.
+Urban air does not get dirty in the abstract. It gets dirty at specific spots: garbage burning at one corner, construction dust on one road, a smokestack in one colony. Official AQI stations average all of that away, and citizens who spot a source have no structured way to report it, prove it, or follow it up.
 
-## How it works
+## What Vayu Mitra does
 
-A single static page (`index.html`, no build step, no backend):
+- **Report a pollution source** — citizens submit a report with category, description, a photo, their colony/area and mobile number; the app captures geolocation (latitude/longitude) automatically.
+- **Acknowledgment number** — every report gets an ID the citizen can use to **track its status** publicly.
+- **Live city picture** — home page shows total, pending and resolved reports, so the city's pollution workload is visible at a glance.
+- **Admin dashboard** — authorities log in to a dashboard with all reports on an interactive **Leaflet map with a heat layer** (hotspot view), filter/search reports, update their status, and manage resolved vs unresolved queues.
+- **Distance-aware handling** — the app computes distances to reported locations to help prioritise and navigate to a site.
 
-1. City search resolves via the Open-Meteo Geocoding API; air data comes from the Open-Meteo Air Quality API (CAMS model).
-2. The AQI is mapped to a health category with plain-language advice, cross-referenced to the Indian NAQI scale families are used to.
-3. The plan generator and Ask Vayu are a deterministic guidance engine in vanilla JS, driven by the live AQI value, the day's hourly curve, and WHO/CPCB-consistent thresholds (mask above 150, exertion indoors above 150, purifier and sealing above 200). Deterministic by design: the same reading always produces the same safe advice, with no hallucinated numbers.
+## Tech
 
-## Run it
+- Static front end: HTML, CSS, vanilla JavaScript (single-page app with home, report, track, login and dashboard views)
+- **Supabase** as the backend (database + photo storage) via the Supabase JS client
+- **Leaflet** + leaflet-heat for maps and hotspot visualisation, Lucide icons
+- Deployed on **Vercel**: https://vayumitra.vercel.app
 
-Open `index.html` in any browser, or serve the folder:
+## Run locally
+
+Open `index.html` in a browser, or serve the folder:
 
 ```bash
 npx serve .
 ```
-
-## Data & disclaimer
-
-Air data © Open-Meteo / Copernicus CAMS. Guidance is general information, not medical advice; for breathing difficulty, seek medical care.
 
 ## Author
 

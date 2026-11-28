@@ -1,254 +1,629 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VayuMitra — Urban Air Quality Assistant</title>
-<meta name="description" content="Live AQI for your city, the cleanest outdoor window today, and a practical family plan for winter smog days.">
-<style>
-  :root{--ink:#14201c;--muted:#5a6b64;--card:#ffffff;--bg:#eef4f1;--line:#d8e4de;--accent:#0e7a5f;--radius:16px}
-  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-  header{background:linear-gradient(135deg,#0b3d2e,#0e7a5f);color:#fff;padding:28px 20px 22px}
-  .wrap{max-width:980px;margin:0 auto;padding:0 16px}
-  h1{margin:0;font-size:30px;letter-spacing:-.5px} .tag{opacity:.85;margin-top:6px;font-size:15px}
-  main{padding:20px 0 48px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(20,32,28,.05)}
-  .row{display:flex;gap:10px;flex-wrap:wrap}
-  input[type=text]{flex:1;min-width:200px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font-size:16px}
-  button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:15px;cursor:pointer}
-  button.ghost{background:#e3efe9;color:var(--ink)}
-  .chip{border:1px solid var(--line);background:#f4f9f6;border-radius:999px;padding:7px 13px;font-size:13.5px;cursor:pointer}
-  .chip:hover{border-color:var(--accent)}
-  .aqiBig{font-size:64px;font-weight:800;line-height:1}
-  .cat{font-size:20px;font-weight:700}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
-  .stat{background:#f4f9f6;border-radius:12px;padding:12px}
-  .stat b{display:block;font-size:20px} .stat span{color:var(--muted);font-size:13px}
-  .scale{display:flex;height:10px;border-radius:6px;overflow:hidden;margin-top:14px}
-  .scale div{flex:1} .marker{text-align:center;font-size:12px;color:var(--muted);margin-top:4px}
-  h2{font-size:19px;margin:0 0 10px} h3{font-size:15.5px;margin:14px 0 6px}
-  ul{margin:6px 0;padding-left:20px} li{margin:4px 0;line-height:1.45}
-  .pill{display:inline-block;background:#e3efe9;border-radius:999px;padding:4px 11px;font-size:13px;margin:2px 4px 2px 0;cursor:pointer;border:1px solid transparent}
-  .pill.on{background:var(--accent);color:#fff}
-  .chat{height:300px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfdfc}
-  .msg{max-width:85%;padding:10px 13px;border-radius:14px;margin:8px 0;line-height:1.5;font-size:14.5px;white-space:pre-wrap}
-  .msg.bot{background:#e9f4ef;border-bottom-left-radius:4px}
-  .msg.me{background:#0e7a5f;color:#fff;margin-left:auto;border-bottom-right-radius:4px}
-  .muted{color:var(--muted);font-size:13.5px}
-  .win{background:#fff8e6;border:1px solid #f0dfa8;border-radius:12px;padding:12px 14px;margin-top:12px}
-  footer{color:var(--muted);font-size:13px;padding:0 0 30px}
-  @media(max-width:560px){.aqiBig{font-size:48px} h1{font-size:24px}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vayu Mitra – City Pollution Reporter</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- Lucide Icons (CDN) -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-<header><div class="wrap">
-  <h1>🌫️ VayuMitra — Urban Air Quality Assistant</h1>
-  <div class="tag">Live air quality for your city, the cleanest outdoor window today, and a practical plan for your family on smog days.</div>
-</div></header>
-<main class="wrap">
 
-  <section class="card">
-    <div class="row">
-      <input type="text" id="cityInput" placeholder="Type your city — e.g. Pune, Delhi, Patna…" aria-label="City name">
-      <button id="searchBtn">Check my air</button>
-      <button class="ghost" id="geoBtn">📍 Use my location</button>
+  <!-- ===== NAVBAR ===== -->
+  <header class="vm-header" id="vm-header">
+    <div class="vm-header-inner">
+      <a href="#" class="vm-logo" onclick="showPage('home'); return false;">
+        <div class="vm-logo-icon">
+          <img src="https://lh3.googleusercontent.com/d/1n4AWP_F33Pc6yMgTf23B6xrAjOlwxmFM" alt="Vayu Mitra Logo" class="vm-logo-image" />
+        </div>
+        <div class="vm-logo-text">
+          <span class="vm-logo-name">Vayu Mitra</span>
+        </div>
+      </a>
+
+      <nav class="vm-nav" id="vm-nav">
+        <a href="#" class="vm-nav-link active" data-page="home" onclick="showPage('home'); return false;">
+          <i data-lucide="file-text" class="vm-nav-icon"></i> Report
+        </a>
+        <a href="#" class="vm-nav-link" data-page="track" onclick="showPage('track'); return false;">
+          <i data-lucide="search" class="vm-nav-icon"></i> Track
+        </a>
+        <a href="#" class="vm-nav-link" data-page="unresolved" onclick="showPage('unresolved'); return false;">
+          <i data-lucide="alert-triangle" class="vm-nav-icon"></i> Unresolved
+        </a>
+        <a href="#" class="vm-nav-link" data-page="resolved" onclick="showPage('resolved'); return false;">
+          <i data-lucide="check-circle" class="vm-nav-icon"></i> Resolved
+        </a>
+        <a href="#" class="vm-nav-link" data-page="login" onclick="showPage('login'); return false;">
+          <i data-lucide="shield" class="vm-nav-icon"></i> Admin
+        </a>
+      </nav>
+
+      <div class="vm-header-actions">
+        <button class="vm-theme-toggle" id="theme-toggle" title="Toggle theme">
+          <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="icon-moon" style="display:none" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        
+        <button id="mobileMenuBtn" class="vm-mobile-menu-btn" aria-label="Toggle Menu">
+          <i data-lucide="menu" style="width:24px;height:24px;"></i>
+        </button>
+      </div>
     </div>
-    <div class="row" style="margin-top:12px" id="quickCities"></div>
-    <p class="muted" id="status">Live data: Open-Meteo Air Quality (CAMS), no sign-up needed. Pick a city to begin.</p>
-  </section>
+  </header>
 
-  <section class="card" id="aqiCard" hidden>
-    <div class="row" style="align-items:flex-end;gap:18px">
-      <div><div class="aqiBig" id="aqiVal">–</div><div class="muted">US AQI now</div></div>
-      <div><div class="cat" id="aqiCat">–</div><div class="muted" id="aqiCity">–</div><div class="muted" id="aqiTime">–</div></div>
+
+  <!-- ===== MAIN CONTAINER ===== -->
+  <div class="vm-container">
+
+    <!-- ==================== HOME PAGE ==================== -->
+    <section id="home-page" class="page-section active">
+
+      <!-- Hero -->
+      <div class="vm-hero">
+        <div class="vm-hero-glow"></div>
+        <div class="vm-hero-content">
+          <div class="vm-hero-text">
+            <span class="vm-pill">India's Own Citizen PLatform</span>
+            <h1 class="vm-hero-title">Together For <span class="vm-text-primary">Clean Air.</span></h1>
+            <p class="vm-hero-subtitle">Vayu Mitra is a smart citizen-driven platform that empowers people to report dust pollution and environmental violations in real time. It bridges the gap between citizens and authorities to create cleaner, healthier, and more accountable cities.</p>
+            <div class="vm-hero-actions">
+              <a href="#report-form" class="btn-vm btn-vm-primary btn-vm-lg">
+                <i data-lucide="send" style="width:18px;height:18px"></i> Report Violation
+              </a>
+              <a href="#insights" class="btn-vm btn-vm-outline btn-vm-lg">View Insights</a>
+            </div>
+          </div>
+          <div class="vm-hero-image-wrap">
+            <img
+              src="https://lh3.googleusercontent.com/d/1lSSZwl-ureX1eSa2gTgVJ90oATFyVR1i"
+              alt="Clean urban landscape"
+              referrerpolicy="no-referrer"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="vm-stats-row">
+        <div class="vm-stat-card vm-stat-primary">
+          <div class="vm-stat-accent"></div>
+          <div class="vm-stat-top">
+            <i data-lucide="bar-chart-3" style="width:28px;height:28px;color:var(--c-primary)"></i>
+            <span class="vm-stat-badge vm-stat-badge-green">+12%</span>
+          </div>
+          <p class="vm-stat-label">Total Reports</p>
+          <p class="vm-stat-value" id="homeTotalReports">–</p>
+        </div>
+        <div class="vm-stat-card vm-stat-warning">
+          <div class="vm-stat-accent" style="background:var(--c-warning)"></div>
+          <div class="vm-stat-top">
+            <i data-lucide="clock" style="width:28px;height:28px;color:var(--c-warning)"></i>
+            <span class="vm-stat-badge vm-stat-badge-orange">Active</span>
+          </div>
+          <p class="vm-stat-label">Pending Cases</p>
+          <p class="vm-stat-value" id="homePendingReports" style="color:var(--c-warning)">–</p>
+        </div>
+        <div class="vm-stat-card vm-stat-success">
+          <div class="vm-stat-accent" style="background:var(--c-success)"></div>
+          <div class="vm-stat-top">
+            <i data-lucide="check-circle-2" style="width:28px;height:28px;color:var(--c-success)"></i>
+            <span class="vm-stat-badge vm-stat-badge-green">14m Init</span>
+          </div>
+          <p class="vm-stat-label">Resolved Issues</p>
+          <p class="vm-stat-value" id="homeResolvedReports" style="color:var(--c-success)">–</p>
+          <p class="vm-stat-subtext">Received to Assigned</p>
+        </div>
+      </div>
+
+      <!-- Report Form -->
+      <div class="vm-form-card" id="report-form">
+        <div class="vm-form-header">
+          <div class="vm-form-header-icon">
+            <i data-lucide="camera" style="width:24px;height:24px;color:var(--c-primary)"></i>
+          </div>
+          <div>
+            <h2 class="vm-section-title">Submit New Report</h2>
+            <p class="vm-section-sub">Your data helps us coordinate with local civic bodies for immediate action.</p>
+          </div>
+        </div>
+
+        <form id="reportForm">
+          <div class="vm-grid-2">
+            <div class="vm-field">
+              <label class="vm-label">Colony / Area <span class="vm-required">*</span></label>
+              <input class="vm-input" type="text" id="colony" required placeholder="e.g. Vasant Kunj" />
+            </div>
+            <div class="vm-field">
+              <label class="vm-label">Mobile Number <span class="vm-optional">(Optional)</span></label>
+              <input class="vm-input" type="tel" id="mobile" placeholder="10-digit number" />
+            </div>
+            <div class="vm-field vm-field-full">
+              <label class="vm-label">Issue Category <span class="vm-required">*</span></label>
+              <select class="vm-input vm-select" id="category" required>
+                <option value="">Select a category</option>
+                <option value="Open Construction Dust"> Open Construction Dust</option>
+                <option value="Uncovered Debris"> Uncovered Debris</option>
+                <option value="Illegal Dumping"> Illegal Dumping</option>
+                <option value="Garbage Burning"> Garbage Burning</option>
+                <option value="Road Dust"> Road Dust</option>
+                <option value="Industrial Pollution"> Industrial Pollution</option>
+                <option value="Other"> Other</option>
+              </select>
+            </div>
+            <div class="vm-field vm-field-full">
+              <label class="vm-label">Detailed Description <span class="vm-required">*</span></label>
+              <textarea class="vm-input" id="description" required placeholder="Explain the severity and frequency of the issue..." rows="4"></textarea>
+            </div>
+            <div class="vm-field vm-field-full">
+              <label class="vm-label">Visual Evidence <span class="vm-required">*</span></label>
+              <div class="vm-upload-zone" id="uploadZone" onclick="document.getElementById('imageInput').click()">
+                <input type="file" id="imageInput" accept="image/*" hidden required />
+                <div class="vm-upload-icon-wrap">
+                  <i data-lucide="camera" style="width:32px;height:32px;color:var(--c-primary)"></i>
+                </div>
+                <h4 class="vm-upload-title" id="uploadTitle">Click to Upload Photo</h4>
+                <p class="vm-upload-hint">PNG, JPG up to 10MB</p>
+                <div id="imagePreview"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Location Bar -->
+          <div class="vm-location-bar">
+            <div class="vm-location-info">
+              <div class="vm-location-pin">
+                <i data-lucide="map-pin" style="width:22px;height:22px;color:var(--c-primary)"></i>
+              </div>
+              <div>
+                <p class="vm-location-label">Detected Coordinates</p>
+                <p class="vm-location-coords">
+                  <span id="latitude">Lat: –</span> &nbsp;·&nbsp; <span id="longitude">Lng: –</span>
+                </p>
+              </div>
+            </div>
+            <button type="button" class="btn-vm btn-vm-secondary" onclick="getLocation()">
+              <i data-lucide="refresh-cw" style="width:16px;height:16px"></i> Refresh Location
+            </button>
+          </div>
+
+          <div class="vm-btn-row" style="margin-top:28px;">
+            <button type="submit" class="btn-vm btn-vm-primary btn-vm-lg btn-vm-full" id="submitBtn">
+              <i data-lucide="send" style="width:20px;height:20px"></i>
+              <span id="submitBtnText">Submit Report</span>
+            </button>
+            <a href="#" class="btn-vm btn-vm-outline btn-vm-lg btn-vm-full" onclick="showPage('track'); return false;">
+              <i data-lucide="search" style="width:18px;height:18px"></i> Track Your Issue
+            </a>
+          </div>
+        </form>
+
+        <!-- Success Message -->
+        <div id="successMessage" class="vm-success" style="display:none;">
+          <div class="vm-success-icon">✓</div>
+          <h3>Report Submitted!</h3>
+          <p>Your Acknowledgement Number:</p>
+          <div class="vm-ack-number" id="ackNumber">RPT-0000000000</div>
+          <div class="vm-btn-row" style="justify-content:center;margin-top:24px;">
+            <button class="btn-vm btn-vm-primary" onclick="document.getElementById('successMessage').style.display='none'; document.getElementById('reportForm').reset(); document.getElementById('imagePreview').innerHTML=''; document.getElementById('uploadTitle').textContent='Click to Upload Photo';">Submit Another</button>
+            <button class="btn-vm btn-vm-secondary" onclick="showPage('track')">Track Status</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Insights Bento -->
+      <div class="vm-insights-grid" id="insights">
+        <div class="vm-bento-card vm-bento-primary">
+          <div class="vm-bento-overlay"></div>
+          <img
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuBm_axIZ-5ffhUdjvWY5a3T-oTUcw0ESuhRnrOy37dLmC6x3l9sag_4y3H0D17KN-DsjzkFOrgeeOE0BjIMTLGMtj6UMk6jrViQRK1a7Kgq0r5AH5BJW6jooS-YD4z8lY3yKnk6mKdXvs5P6Ovw0eePcy0GYdM16fohkOq4UdW3YfWTIuBFRbSTbQdItT4kvP65JE_WaIzPfMH9IyAbh6ji-6TBINnHjz8RtMKnWr3hIMp0Xt5os2h1kXGKJQwLp5iOtlewjbMM"
+            class="vm-bento-bg-img" alt="" referrerpolicy="no-referrer"
+          />
+          <div class="vm-bento-body">
+            <h3 class="vm-bento-title">Protecting the Atmosphere</h3>
+            <p>Our Network Of "Mitras" Ensures Every Violation Is Logged And Pushed To Authority Dashboards Within 24 Hours Of Submission.</p>
+          </div>
+        </div>
+        <div class="vm-bento-card vm-bento-green">
+          <h4 class="vm-bento-stat">32 Tons</h4>
+          <p>Estimated Dust Suppression Through Citizen Reporting.</p>
+        </div>
+        <div class="vm-bento-card vm-bento-orange vm-bento-center">
+          <i data-lucide="globe-2" style="width:40px;height:40px;margin-bottom:12px"></i>
+          <p class="vm-bento-label">Environmental Goals</p>
+        </div>
+        <div class="vm-bento-card vm-bento-neutral vm-bento-center">
+          <div class="vm-bento-shield">
+            <i data-lucide="shield-check" style="width:28px;height:28px;color:var(--c-primary)"></i>
+          </div>
+          <p class="vm-bento-label" style="margin-top:12px;">Citizen's First</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TRACK PAGE ==================== -->
+    <section id="track-page" class="page-section">
+      <div class="vm-page-hero">
+        <span class="vm-pill">Report Status</span>
+        <h1 class="vm-page-title">Track Your Report Status</h1>
+        <p class="vm-page-sub">Enter your unique Acknowledgement Number below to view the real-time progress of your report.</p>
+        <div class="vm-track-search">
+          <div class="vm-track-input-wrap">
+            <i data-lucide="receipt" class="vm-track-icon-left"></i>
+            <input class="vm-track-input" type="text" id="trackInput" placeholder="RPT-1234567890" />
+          </div>
+          <button class="btn-vm btn-vm-primary" onclick="trackComplaint()">
+            Check Status <i data-lucide="arrow-right" style="width:18px;height:18px"></i>
+          </button>
+        </div>
+        <p class="vm-track-hint">Lost your number? Check your confirmation SMS or Email.</p>
+      </div>
+
+      <div id="trackResult" class="vm-track-result">
+        <div class="vm-track-card">
+          <div class="vm-track-image-col">
+            <div id="trackImageContainer" style="display:none;height:100%;">
+              <img id="trackImage" src="" alt="Report Image" style="width:100%;height:100%;object-fit:cover;" />
+            </div>
+            <div class="vm-track-status-badge" id="trackStatusBadge">
+              <span class="vm-status-dot"></span>
+              <span id="trackStatusLabel">Pending</span>
+            </div>
+          </div>
+          <div class="vm-track-details-col">
+            <div class="vm-track-id-row">
+              <div>
+                <p class="vm-track-id-label">Report ID</p>
+                <p class="vm-track-id" id="trackId">–</p>
+              </div>
+              <button class="vm-copy-btn" id="copyBtn" onclick="copyReportId()" title="Copy ID">
+                <i data-lucide="copy" style="width:18px;height:18px"></i>
+              </button>
+            </div>
+            <h2 class="vm-track-complaint-title" id="trackTitle">–</h2>
+            <div class="vm-details-grid">
+              <div class="vm-detail-item">
+                <i data-lucide="map-pin" class="vm-detail-icon"></i>
+                <div>
+                  <p class="vm-detail-label">Colony</p>
+                  <p class="vm-detail-value" id="trackColony">–</p>
+                </div>
+              </div>
+              <div class="vm-detail-item">
+                <i data-lucide="tag" class="vm-detail-icon"></i>
+                <div>
+                  <p class="vm-detail-label">Category</p>
+                  <p class="vm-detail-value" id="trackCategory">–</p>
+                </div>
+              </div>
+              <div class="vm-detail-item">
+                <i data-lucide="activity" class="vm-detail-icon"></i>
+                <div>
+                  <p class="vm-detail-label">Status</p>
+                  <p class="vm-detail-value" id="trackStatus">–</p>
+                </div>
+              </div>
+              <div class="vm-detail-item">
+                <i data-lucide="calendar" class="vm-detail-icon"></i>
+                <div>
+                  <p class="vm-detail-label">Date Submitted</p>
+                  <p class="vm-detail-value" id="trackDate">–</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="vm-track-info-row">
+          <div class="vm-info-card">
+            <h3>How we process reports</h3>
+            <p>Every report goes through a three-stage verification process. First, our AI validates the visual data against atmospheric sensors. Second, a local Mitra agent visits the site. Finally, a resolution is filed with the relevant civic body.</p>
+          </div>
+          <div class="vm-support-card">
+            <i data-lucide="headphones" style="width:36px;height:36px;margin-bottom:12px"></i>
+            <h4>Need Help?</h4>
+            <p>Our support team is available 24/7 for urgent air quality concerns.</p>
+            <a href="#" class="vm-support-link">Contact Support →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== UNRESOLVED PAGE ==================== -->
+    <section id="unresolved-page" class="page-section">
+      <!-- Hero Banner -->
+      <div class="vm-resolved-hero" style="background:linear-gradient(135deg,#c53030 0%,#742a2a 100%);">
+        <div class="vm-resolved-hero-body">
+          <span class="vm-pill" style="background:rgba(255,255,255,0.15);color:#fff;">Active Issues</span>
+          <h1 class="vm-resolved-hero-title">Unresolved <span style="color:#fbd38d">Hotspots.</span></h1>
+          <p class="vm-resolved-hero-sub">These issues need your support. Endorse reports to push them up the resolution queue.</p>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="vm-filters-bar">
+        <span class="vm-filters-label">Filter:</span>
+        <button class="vm-filter-btn active" onclick="filterUnresolved('ALL')">All</button>
+        <button class="vm-filter-btn" onclick="filterUnresolved('Pending')">Pending</button>
+        <button class="vm-filter-btn" onclick="filterUnresolved('Under Review')">Under Review</button>
+      </div>
+
+      <div class="vm-form-card">
+        <div class="vm-form-header">
+          <h3 class="vm-section-title">📍 Pollution Hotspots Map</h3>
+        </div>
+        <div class="vm-map-wrap">
+          <div id="unresolvedMap"></div>
+        </div>
+      </div>
+
+      <div class="vm-form-card">
+        <div class="vm-form-header">
+          <div>
+            <h3 class="vm-section-title">Pending Reports</h3>
+            <p class="vm-section-sub">Support issues to prioritize resolution</p>
+          </div>
+        </div>
+        <ul class="report-list" id="unresolvedList"></ul>
+      </div>
+    </section>
+
+    <!-- ==================== RESOLVED PAGE ==================== -->
+    <section id="resolved-page" class="page-section">
+      <!-- Hero Banner -->
+      <div class="vm-resolved-hero">
+        <div class="vm-resolved-hero-overlay" style="background-image:url('https://lh3.googleusercontent.com/aida-public/AB6AXuAig9h8Y8z9J96CRoBL60f6hIlza9kFUP9UxgIam-f16J5Iqo4Ii5A2YC21RpK_9XzFMAZPzBug6TJwivo6z0i_kq6Jsj9BLRLO96kpFFkJgd3KkYOZtLpB-lIfc7FEBbvP13nRxWELjWPs9rg__1ICbnGDQQyR8JTTuKHv2BBE_AKM8FHPNLCxK0lZf0wB1453i6BqPsak4VhiKayompJGu5oLen05Ij1pYb9Z_PWsXPcfHjc0un2rNE5tMLhHuHUB2DXhsvPy')"></div>
+        <div class="vm-resolved-hero-body">
+          <span class="vm-pill" style="background:rgba(255,255,255,0.15);color:#fff;">Impact Gallery</span>
+          <h1 class="vm-resolved-hero-title">Restoring Our <span style="color:#9ae6b4">Common Air.</span></h1>
+          <p class="vm-resolved-hero-sub">Witness the transformation as our community and administrators work together to eliminate pollution hotspots.</p>
+          <div class="vm-resolved-stats">
+            <div class="vm-resolved-stat">
+              <div class="vm-resolved-stat-value" id="resolvedHeroCount">–</div>
+              <div class="vm-resolved-stat-label">Issues Resolved</div>
+            </div>
+            <div class="vm-resolved-stat">
+              <div class="vm-resolved-stat-value">14m</div>
+              <div class="vm-resolved-stat-label">Avg. Initiation Time</div>
+              <div class="vm-resolved-stat-sub">Received to Assigned</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="vm-filters-bar">
+        <span class="vm-filters-label">Filter:</span>
+        <button class="vm-filter-btn active" onclick="filterResolved('ALL')">All Colonies</button>
+        <button class="vm-filter-btn" onclick="searchResolved()">🔍 Search Colony</button>
+      </div>
+
+      <div class="vm-form-card">
+        <div class="vm-form-header">
+          <div>
+            <h3 class="vm-section-title">Resolved Reports</h3>
+            <p class="vm-section-sub">Successfully addressed issues</p>
+          </div>
+        </div>
+        <ul class="report-list" id="resolvedList"></ul>
+      </div>
+    </section>
+
+    <!-- ==================== LOGIN PAGE ==================== -->
+    <section id="login-page" class="page-section">
+      <div class="vm-login-wrap">
+        <div class="vm-login-card">
+          <div class="vm-login-icon">
+            <i data-lucide="shield" style="width:36px;height:36px;color:#fff"></i>
+          </div>
+          <h2 class="vm-login-title">Admin Login</h2>
+          <p class="vm-login-sub">Administrator Dashboard</p>
+          <form id="loginForm" onsubmit="handleLogin(event)" style="margin-top:28px;">
+            <div class="vm-field">
+              <label class="vm-label">Username</label>
+              <input class="vm-input" type="text" id="username" required autocomplete="username" />
+            </div>
+            <div class="vm-field" style="margin-top:16px;">
+              <label class="vm-label">Password</label>
+              <input class="vm-input" type="password" id="password" required autocomplete="current-password" />
+            </div>
+            <button type="submit" class="btn-vm btn-vm-primary btn-vm-full btn-vm-lg" style="margin-top:28px;">
+              <i data-lucide="log-in" style="width:18px;height:18px"></i> Login
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DASHBOARD PAGE ==================== -->
+    <section id="dashboard-page" class="page-section">
+      <div class="vm-dash-header">
+        <div>
+          <h1 class="vm-dash-title">Dashboard Overview</h1>
+          <p class="vm-dash-sub">Monitoring the atmospheric pulse of the city.</p>
+        </div>
+        <button class="btn-vm btn-vm-danger btn-vm-sm" onclick="handleLogout()">
+          <i data-lucide="log-out" style="width:16px;height:16px"></i> Logout
+        </button>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="vm-stats-row" style="margin-bottom:32px;">
+        <div class="vm-stat-card vm-stat-primary">
+          <div class="vm-stat-accent"></div>
+          <div class="vm-stat-top">
+            <i data-lucide="file-text" style="width:26px;height:26px;color:var(--c-primary)"></i>
+            <span class="vm-stat-badge vm-stat-badge-green">Total</span>
+          </div>
+          <p class="vm-stat-label">Total Issues</p>
+          <p class="vm-stat-value" id="dashTotalReports">–</p>
+        </div>
+        <div class="vm-stat-card vm-stat-warning">
+          <div class="vm-stat-accent" style="background:var(--c-warning)"></div>
+          <div class="vm-stat-top">
+            <i data-lucide="clock" style="width:26px;height:26px;color:var(--c-warning)"></i>
+            <span class="vm-stat-badge vm-stat-badge-orange">Active</span>
+          </div>
+          <p class="vm-stat-label">Pending</p>
+          <p class="vm-stat-value" id="dashPendingReports" style="color:var(--c-warning)">–</p>
+        </div>
+        <div class="vm-stat-card vm-stat-success">
+          <div class="vm-stat-accent" style="background:var(--c-success)"></div>
+          <div class="vm-stat-top">
+            <i data-lucide="check-circle" style="width:26px;height:26px;color:var(--c-success)"></i>
+            <span class="vm-stat-badge vm-stat-badge-green">Done</span>
+          </div>
+          <p class="vm-stat-label">Resolved</p>
+          <p class="vm-stat-value" id="dashResolvedReports" style="color:var(--c-success)">–</p>
+        </div>
+      </div>
+
+      <!-- Dashboard Filters -->
+      <div class="vm-filters-bar">
+        <span class="vm-filters-label">Filter:</span>
+        <button class="vm-filter-btn active" onclick="filterDashboard('ALL')">All Issues</button>
+        <button class="vm-filter-btn" onclick="filterDashboard('Pending')">Pending</button>
+        <button class="vm-filter-btn" onclick="filterDashboard('Under Review')">Under Review</button>
+        <button class="vm-filter-btn" onclick="filterDashboard('Resolved')">Resolved</button>
+      </div>
+
+      <!-- Map -->
+      <div class="vm-form-card">
+        <div class="vm-form-header">
+          <h3 class="vm-section-title">📍 Reports Heatmap</h3>
+          <span class="vm-heatmap-legend"><span class="vm-dot-red"></span> High Density</span>
+        </div>
+        <div class="vm-map-wrap">
+          <div id="dashboardMap"></div>
+        </div>
+      </div>
+
+      <!-- Reports Table / List -->
+      <div class="vm-form-card">
+        <div class="vm-form-header">
+          <div>
+            <h3 class="vm-section-title">All Reports</h3>
+            <p class="vm-section-sub">Manage and update statuses</p>
+          </div>
+        </div>
+        <ul class="report-list" id="dashboardList"></ul>
+      </div>
+    </section>
+
+  </div><!-- /vm-container -->
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="vm-footer">
+    <div class="vm-footer-inner">
+      <div class="vm-footer-brand">
+        <div class="vm-logo-icon" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.2);">
+          <img src="https://lh3.googleusercontent.com/d/1n4AWP_F33Pc6yMgTf23B6xrAjOlwxmFM" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+        </div>
+        <span>Vayu Mitra</span>
+      </div>
+      <p class="vm-footer-sub">India's Own Citizen Platform For Clean Air</p>
+      <div class="vm-footer-links">
+        <a href="#" onclick="showPage('home'); return false;">Report</a>
+        <a href="#" onclick="showPage('track'); return false;">Track</a>
+        <a href="#" onclick="showPage('unresolved'); return false;">Unresolved</a>
+        <a href="#" onclick="showPage('resolved'); return false;">Resolved</a>
+        <a href="#" onclick="showPage('login'); return false;">Admin</a>
+      </div>
+      <p class="vm-footer-copy">© 2026 Vayu Mitra. All rights reserved.</p>
     </div>
-    <div class="scale"><div style="background:#00e400"></div><div style="background:#ffff00"></div><div style="background:#ff7e00"></div><div style="background:#ff0000"></div><div style="background:#8f3f97"></div><div style="background:#7e0023"></div></div>
-    <div class="marker">Good · Moderate · USG · Unhealthy · Very unhealthy · Hazardous</div>
-    <div class="grid">
-      <div class="stat"><b id="pm25">–</b><span>PM2.5 µg/m³ (the deep-lung particle)</span></div>
-      <div class="stat"><b id="pm10">–</b><span>PM10 µg/m³ (dust &amp; coarse particles)</span></div>
-      <div class="stat"><b id="no2">–</b><span>NO₂ µg/m³ (traffic exhaust marker)</span></div>
-      <div class="stat"><b id="o3">–</b><span>Ozone µg/m³</span></div>
-    </div>
-    <div class="win" id="bestWindow">Finding today's cleanest outdoor window…</div>
-    <p id="headlineAdvice" style="line-height:1.55"></p>
-  </section>
+  </footer>
 
-  <section class="card">
-    <h2>👨‍👩‍👧 Build today's family plan</h2>
-    <p class="muted">Who is at home today? Tap all that apply, then generate a routine tuned to the live AQI above.</p>
-    <div id="whoPills">
-      <span class="pill" data-who="kids">Young children</span>
-      <span class="pill" data-who="elderly">Elderly parents</span>
-      <span class="pill" data-who="asthma">Asthma / breathing issues</span>
-      <span class="pill" data-who="pregnant">Pregnancy</span>
-      <span class="pill" data-who="athlete">Morning walk / exercise</span>
-      <span class="pill" data-who="commute">Daily commute</span>
-    </div>
-    <div style="margin-top:12px"><button id="planBtn">Generate my plan</button></div>
-    <div id="planOut" style="margin-top:8px"></div>
-  </section>
+  <!-- ===== TOAST ===== -->
+  <div id="toast" class="toast">
+    <span id="toastIcon">✓</span>
+    <span id="toastMessage">Success!</span>
+  </div>
 
-  <section class="card">
-    <h2>💬 Ask Vayu</h2>
-    <p class="muted">Ask about masks, purifiers, walks, kids playing outside, houseplants, or why winter smog happens. Answers use your city's live reading.</p>
-    <div class="chat" id="chat"></div>
-    <div class="row" style="margin-top:10px">
-      <input type="text" id="askInput" placeholder="e.g. Should my kids play outside today?">
-      <button id="askBtn">Ask</button>
-    </div>
-    <div class="row" style="margin-top:8px">
-      <span class="chip q">Do I need a mask today?</span>
-      <span class="chip q">Is a morning walk safe?</span>
-      <span class="chip q">How do I keep indoor air clean?</span>
-      <span class="chip q">Why is winter smog worse?</span>
-    </div>
-  </section>
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js"></script>
+  <script>
+    // Init Lucide icons after DOM is ready
+    document.addEventListener('DOMContentLoaded', function() {
+      lucide.createIcons();
+    });
 
-  <section class="card">
-    <h2>🏠 Indoor air: what actually works</h2>
-    <ul>
-      <li><b>Ventilate at the cleanest hour</b>, not by habit — VayuMitra finds it from today's hourly forecast above. Ten minutes of cross-ventilation then beats a day of stale air.</li>
-      <li><b>Wet-mop, don't dry-sweep.</b> Dry sweeping re-suspends settled PM; a damp mop removes it.</li>
-      <li><b>Cook smart:</b> lid on, exhaust on, and avoid tadka smoke piling onto smog days. Incense and dhoop add real PM2.5 indoors — pause them on red days.</li>
-      <li><b>Purifier (if you have one):</b> run it in the bedroom at night, doors closed. Size matters more than brand — CADR should cover the room 4–5× per hour.</li>
-      <li><b>Houseplants are lovely but not purifiers</b> — you would need hundreds per room to match one purifier. Keep them for joy, not lungs.</li>
-    </ul>
-    <h3>🌱 Low-emission routines that add up</h3>
-    <ul>
-      <li>Shift one car trip a day to metro, bus, cycle or a shared ride — traffic NO₂ and PM fall fastest near roads.</li>
-      <li>Never idle at school gates and signals; idling exhaust pools exactly where children breathe.</li>
-      <li>No burning of leaves, wood or waste — one open fire can dominate a street's PM for hours.</li>
-      <li>Service two-wheelers and cars on time; a poorly tuned engine emits several times more PM.</li>
-    </ul>
-  </section>
-</main>
-<footer class="wrap">VayuMitra · Built for PromptWars Challenge 06: Urban Air Quality Assistant · Live data © Open-Meteo (CAMS atmosphere monitoring). Guidance is general information, not medical advice — for breathing difficulty, seek medical care.</footer>
+    // Mobile nav toggle
 
-<script>
-const $ = id => document.getElementById(id);
-let current = null; // {name, aqi, pm25, pm10, hourly:[{t,aqi}]}
 
-const CATS = [
-  {max:50,  name:"Good", color:"#00a651", india:"Good", advice:"Air is clean. Enjoy outdoor activities normally."},
-  {max:100, name:"Moderate", color:"#b8a900", india:"Satisfactory", advice:"Acceptable for most people. Unusually sensitive people should watch symptoms during long outdoor exertion."},
-  {max:150, name:"Unhealthy for sensitive groups", color:"#e67e00", india:"Moderate–Poor", advice:"Children, elderly people and anyone with asthma should shorten outdoor exertion and prefer the cleanest window below."},
-  {max:200, name:"Unhealthy", color:"#d43a2f", india:"Poor", advice:"Everyone may feel effects. Move exercise indoors, wear a well-fitted N95/KN95 outside, and keep windows closed during peak hours."},
-  {max:300, name:"Very unhealthy", color:"#8f3f97", india:"Very poor", advice:"Health alert territory. Avoid outdoor exertion, run the purifier, keep vulnerable family members indoors."},
-  {max:9999,name:"Hazardous", color:"#7e0023", india:"Severe", advice:"Emergency-level air. Stay indoors, seal gaps, N95 for any essential trip, and seek medical help for breathing difficulty."}
-];
-const catFor = aqi => CATS.find(c => aqi <= c.max);
-
-const QUICK = ["Delhi","Mumbai","Pune","Bengaluru","Hyderabad","Kolkata","Chennai","Lucknow","Patna","Ahmedabad","Jaipur","Indore"];
-$("quickCities").innerHTML = QUICK.map(c=>`<span class="chip" data-city="${c}">${c}</span>`).join("");
-document.querySelectorAll("[data-city]").forEach(el=>el.onclick=()=>loadCity(el.dataset.city));
-
-async function geocode(name){
-  const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=1&language=en`);
-  const j = await r.json();
-  if(!j.results || !j.results.length) throw new Error("City not found — try a nearby bigger city.");
-  const g = j.results[0];
-  return {label:`${g.name}${g.admin1?", "+g.admin1:""}, ${g.country||""}`, lat:g.latitude, lon:g.longitude};
-}
-async function fetchAir(lat, lon){
-  const url = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi,pm2_5,pm10,nitrogen_dioxide,ozone&hourly=us_aqi&forecast_days=1&timezone=auto`;
-  const r = await fetch(url); const j = await r.json();
-  if(!j.current) throw new Error("Air data unavailable for this location right now.");
-  const nowHour = j.current.time.slice(0,13);
-  const hourly = j.hourly.time.map((t,i)=>({t, aqi:j.hourly.us_aqi[i]})).filter(h=>h.t >= nowHour && h.aqi!=null);
-  return {cur:j.current, hourly};
-}
-async function show(lat, lon, label){
-  $("status").textContent = "Fetching live air data…";
-  try{
-    const {cur, hourly} = await fetchAir(lat, lon);
-    current = {name:label, aqi:Math.round(cur.us_aqi), pm25:cur.pm2_5, pm10:cur.pm10, hourly};
-    const cat = catFor(current.aqi);
-    $("aqiCard").hidden = false;
-    $("aqiVal").textContent = current.aqi; $("aqiVal").style.color = cat.color;
-    $("aqiCat").textContent = cat.name + `  ·  Indian scale ≈ ${cat.india}`;
-    $("aqiCity").textContent = label;
-    $("aqiTime").textContent = "Updated " + new Date(cur.time).toLocaleString();
-    $("pm25").textContent = cur.pm2_5 ?? "–"; $("pm10").textContent = cur.pm10 ?? "–";
-    $("no2").textContent = cur.nitrogen_dioxide ?? "–"; $("o3").textContent = cur.ozone ?? "–";
-    $("headlineAdvice").textContent = cat.advice;
-    if(hourly.length){
-      const best = hourly.reduce((a,b)=> b.aqi < a.aqi ? b : a);
-      const fmt = t => new Date(t).toLocaleTimeString([], {hour:"numeric"});
-      $("bestWindow").innerHTML = `🕐 <b>Cleanest outdoor window today:</b> around <b>${fmt(best.t)}</b> (AQI ≈ ${Math.round(best.aqi)}). Plan walks, play and ventilation then.`;
+    // Logout helper referenced by dashboard
+    function handleLogout() {
+      showPage('login');
+      showToast('Logged out successfully', 'success');
     }
-    $("status").textContent = "Live reading loaded for " + label + ".";
-    botSay(`Live reading for ${label}: AQI ${current.aqi} (${cat.name}), PM2.5 ${cur.pm2_5} µg/m³. ${cat.advice} Ask me anything, or build your family plan above.`);
-  }catch(e){ $("status").textContent = "⚠️ " + e.message; }
-}
-async function loadCity(name){
-  try{ const g = await geocode(name); show(g.lat, g.lon, g.label); }
-  catch(e){ $("status").textContent = "⚠️ " + e.message; }
-}
-$("searchBtn").onclick = ()=>{ const v = $("cityInput").value.trim(); if(v) loadCity(v); };
-$("cityInput").addEventListener("keydown", e=>{ if(e.key==="Enter") $("searchBtn").click(); });
-$("geoBtn").onclick = ()=> navigator.geolocation && navigator.geolocation.getCurrentPosition(
-  p=>show(p.coords.latitude, p.coords.longitude, "Your location"),
-  ()=>{ $("status").textContent = "Location permission denied — type your city instead."; });
 
-document.querySelectorAll("#whoPills .pill").forEach(p=>p.onclick=()=>p.classList.toggle("on"));
-$("planBtn").onclick = ()=>{
-  if(!current){ $("planOut").innerHTML = "<p class='muted'>Pick your city first so the plan uses live AQI.</p>"; return; }
-  const who = [...document.querySelectorAll("#whoPills .pill.on")].map(p=>p.dataset.who);
-  const aqi = current.aqi, cat = catFor(aqi);
-  const out = [];
-  out.push(`<h3>Today in ${current.name} — AQI ${aqi} (${cat.name})</h3><ul>`);
-  if(aqi <= 100){ out.push("<li><b>Outdoors:</b> normal day. Walks, play and sports are fine; still ventilate at the cleanest window.</li>"); }
-  else if(aqi <= 150){ out.push("<li><b>Outdoors:</b> fine for most, but keep long exertion inside the cleanest window shown above.</li>"); }
-  else if(aqi <= 200){ out.push("<li><b>Outdoors:</b> shift exercise indoors or to the cleanest window. N95/KN95 for commutes and roadside time.</li>"); }
-  else { out.push("<li><b>Outdoors:</b> avoid exertion outside. Essential trips only, well-fitted N95, windows closed at peak hours.</li>"); }
-  if(who.includes("kids")) out.push(aqi>150 ? "<li><b>Children:</b> no outdoor play today — move games indoors; watch for cough or wheeze tonight.</li>" : "<li><b>Children:</b> outdoor play is okay; prefer parks over roadside grounds.</li>");
-  if(who.includes("elderly")) out.push(aqi>100 ? "<li><b>Elderly:</b> replace the outdoor walk with indoor walking/stretching, or use only the cleanest window with a mask.</li>" : "<li><b>Elderly:</b> morning walk is fine today.</li>");
-  if(who.includes("asthma")) out.push("<li><b>Asthma:</b> keep the reliever inhaler handy, run the purifier in the bedroom, and treat any unusual breathlessness early.</li>");
-  if(who.includes("pregnant")) out.push(aqi>150 ? "<li><b>Pregnancy:</b> minimise outdoor time today; PM2.5 crosses into the bloodstream, so indoor air quality matters most.</li>" : "<li><b>Pregnancy:</b> normal activity is fine; avoid prolonged roadside exposure.</li>");
-  if(who.includes("athlete")) out.push(aqi>150 ? "<li><b>Exercise:</b> swap the run for indoor training — heavy breathing pulls PM2.5 deep into the lungs.</li>" : "<li><b>Exercise:</b> train at the cleanest window, away from main roads.</li>");
-  if(who.includes("commute")) out.push("<li><b>Commute:</b> prefer metro/closed vehicles with AC on recirculate; if on a two-wheeler, a fitted N95 beats a cloth mask by a wide margin.</li>");
-  out.push("<li><b>At home:</b> wet-mop once, cook with the exhaust on, pause incense/dhoop, and ventilate only at the cleanest window.</li>");
-  out.push("<li><b>Low-emission win:</b> one trip shifted to public transport or shared today — small per family, large across a colony.</li>");
-  out.push("</ul>");
-  $("planOut").innerHTML = out.join("");
-};
+    // Copy report ID
+    function copyReportId() {
+      const id = document.getElementById('trackId').textContent;
+      if (!id || id === '–') return;
+      navigator.clipboard.writeText(id);
+      const btn = document.getElementById('copyBtn');
+      btn.innerHTML = '<i data-lucide="check" style="width:18px;height:18px;color:#16a34a"></i>';
+      lucide.createIcons();
+      setTimeout(() => {
+        btn.innerHTML = '<i data-lucide="copy" style="width:18px;height:18px"></i>';
+        lucide.createIcons();
+      }, 2000);
+    }
 
-// ---- Ask Vayu: guidance engine grounded in the live reading ----
-function botSay(t){ const d=document.createElement("div"); d.className="msg bot"; d.textContent=t; $("chat").appendChild(d); $("chat").scrollTop=1e6; }
-function meSay(t){ const d=document.createElement("div"); d.className="msg me"; d.textContent=t; $("chat").appendChild(d); $("chat").scrollTop=1e6; }
-function answer(qRaw){
-  const q = qRaw.toLowerCase();
-  const aqi = current ? current.aqi : null;
-  const where = current ? ` Right now in ${current.name} the AQI is ${aqi} (${catFor(aqi).name}).` : " Pick your city above and I'll answer with your live AQI.";
-  if(/mask|n95|kn95/.test(q)){
-    if(aqi==null) return "Mask rule of thumb: below AQI 100 most people don't need one; 100–150 sensitive groups should; above 150 everyone outdoors benefits from a well-fitted N95/KN95; above 200 treat it as essential." + where;
-    return (aqi>150 ? "Yes — wear a well-fitted N95/KN95 today, especially near traffic. Cloth and surgical masks leak too much for PM2.5." : aqi>100 ? "A mask is worth it today for children, elderly family and anyone with asthma; healthy adults can manage short trips without one." : "You don't need a mask today — the air is in the comfortable range.") + where;
-  }
-  if(/walk|exercise|run|jog|sport|play|cricket|outside|outdoor/.test(q)){
-    if(aqi==null) return "General rule: outdoor exercise is fine below AQI 100, use the cleanest window at 100–150, and move indoors above 150." + where;
-    const win = current.hourly && current.hourly.length ? " Today's cleanest window is around " + new Date(current.hourly.reduce((a,b)=>b.aqi<a.aqi?b:a).t).toLocaleTimeString([], {hour:"numeric"}) + "." : "";
-    return (aqi<=100 ? "Yes, go ahead — outdoor activity is fine today." : aqi<=150 ? "Keep it short and use the cleanest window; sensitive family members should take it easy." : "Better indoors today — heavy breathing during exercise pulls PM2.5 deep into the lungs.") + win + where;
-  }
-  if(/kid|child|school|baby/.test(q)){
-    return "Children breathe faster per kilo than adults, so smog hits them harder." + (aqi!=null ? (aqi>150 ? " Today: keep play indoors, and watch for coughing or wheeze tonight." : aqi>100 ? " Today: outdoor play is okay in the cleanest window, away from main roads." : " Today: play outside freely.") : "") + where;
-  }
-  if(/purifier|indoor|home|ventilat|window/.test(q)){
-    return "Indoor playbook: ventilate only at the day's cleanest hour, wet-mop instead of dry-sweeping, cook with lid + exhaust on, pause incense on bad days, and if you have a purifier, run it in the bedroom with doors closed. Houseplants don't measurably clean air — you'd need hundreds per room." + where;
-  }
-  if(/plant/.test(q)) return "Honest answer: houseplants are great for mood, not for PM2.5. Studies behind the 'plants purify air' claim used sealed chambers; in a real home you'd need roughly 100–1,000 plants per room to match one purifier. Spend on ventilation timing and mopping first.";
-  if(/winter|smog|why|cause|season/.test(q)) return "Winter smog is physics plus emissions: cold air traps a lid over the city (temperature inversion), winds drop, and the same traffic, cooking, heating and burning emissions concentrate near the ground instead of dispersing. That's why mornings are worst and why the cleanest window is usually midday.";
-  if(/aqi|pm2|pm10|mean|number/.test(q)) return "AQI compresses several pollutants into one 0–500 number; the highest sub-index wins. PM2.5 is the particle that matters most for health — at 2.5 micrometres it slips past the nose and throat into the lungs and bloodstream. PM10 is coarser dust. As a rough guide: under 50 good, 51–100 moderate, 101–150 sensitive groups beware, 151–200 unhealthy, 201–300 very unhealthy, 300+ hazardous." + where;
-  if(/elder|parent|old|asthma|pregnan|health|symptom|cough|sick/.test(q)) return "For elderly family, asthma or pregnancy: keep outdoor time inside the cleanest window, keep reliever medication handy, run indoor air as clean as you can, and treat unusual breathlessness as a same-day medical issue, not a wait-and-see." + where;
-  if(/hello|hi|hey|namaste/.test(q)) return "Namaste! I can check your city's live air, find today's cleanest outdoor window, and build a family plan. Try: 'Do I need a mask today?' or 'Should my kids play outside?'";
-  return "I can help with masks, outdoor exercise, kids and elderly care, indoor air, purifiers, and why AQI changes. " + (current ? `Your live reading: ${current.name} AQI ${aqi}.` : "First pick your city above, then ask me again for a personalised answer.");
-}
-function ask(){ const v = $("askInput").value.trim(); if(!v) return; meSay(v); $("askInput").value=""; setTimeout(()=>botSay(answer(v)), 250); }
-$("askBtn").onclick = ask;
-$("askInput").addEventListener("keydown", e=>{ if(e.key==="Enter") ask(); });
-document.querySelectorAll(".chip.q").forEach(c=>c.onclick=()=>{ $("askInput").value=c.textContent; ask(); });
-botSay("Namaste! I'm Vayu, your air-quality assistant. Pick your city above and I'll pull the live AQI, find today's cleanest outdoor window, and help your family plan around the smog.");
-loadCity("Delhi");
-</script>
+    // Image upload preview enhancement
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('imageInput').addEventListener('change', function() {
+        const file = this.files[0];
+        if (!file) return;
+        document.getElementById('uploadTitle').textContent = file.name;
+        document.getElementById('uploadZone').classList.add('has-file');
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          document.getElementById('imagePreview').innerHTML = `<img src="${e.target.result}" alt="Preview" style="max-height:200px;border-radius:12px;margin-top:12px;object-fit:cover;width:100%;">`;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Update resolved hero count when resolved page loads
+      const origLoadResolvedReports = window.loadResolvedReports;
+    });
+
+    // Patch displayTrackResult to also update the card image column visibility
+    const _originalDisplayTrackResult = window.displayTrackResult;
+    window.displayTrackResult = function(report) {
+      _originalDisplayTrackResult(report);
+      // sync new UI elements
+      document.getElementById('trackId').textContent = report.id;
+      document.getElementById('trackTitle').textContent = report.description ? report.description.substring(0, 60) + (report.description.length > 60 ? '…' : '') : report.issue_category;
+      document.getElementById('trackStatusLabel').textContent = report.status;
+      const badge = document.getElementById('trackStatusBadge');
+      badge.className = 'vm-track-status-badge vm-status-' + report.status.toLowerCase().replace(' ', '-');
+    };
+
+    // Patch resolved hero count
+    const _origDisplayResolvedReports = window.displayResolvedReports;
+    if (_origDisplayResolvedReports) {
+      window.displayResolvedReports = function(reports) {
+        _origDisplayResolvedReports(reports);
+        const count = reports.filter(r => r.status === 'Resolved').length;
+        const el = document.getElementById('resolvedHeroCount');
+        if (el) el.textContent = count.toLocaleString();
+      };
+    }
+  </script>
 </body>
 </html>
