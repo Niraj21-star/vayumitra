@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VayuMitra — Urban Air Quality Assistant</title>
+<meta name="description" content="Live AQI for your city, the cleanest outdoor window today, and a practical family plan for winter smog days.">
+<style>
+  :root{--ink:#14201c;--muted:#5a6b64;--card:#ffffff;--bg:#eef4f1;--line:#d8e4de;--accent:#0e7a5f;--radius:16px}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:linear-gradient(135deg,#0b3d2e,#0e7a5f);color:#fff;padding:28px 20px 22px}
+  .wrap{max-width:980px;margin:0 auto;padding:0 16px}
+  h1{margin:0;font-size:30px;letter-spacing:-.5px} .tag{opacity:.85;margin-top:6px;font-size:15px}
+  main{padding:20px 0 48px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(20,32,28,.05)}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  input[type=text]{flex:1;min-width:200px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font-size:16px}
+  button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:15px;cursor:pointer}
+  button.ghost{background:#e3efe9;color:var(--ink)}
+  .chip{border:1px solid var(--line);background:#f4f9f6;border-radius:999px;padding:7px 13px;font-size:13.5px;cursor:pointer}
+  .chip:hover{border-color:var(--accent)}
+  .aqiBig{font-size:64px;font-weight:800;line-height:1}
+  .cat{font-size:20px;font-weight:700}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+  .stat{background:#f4f9f6;border-radius:12px;padding:12px}
+  .stat b{display:block;font-size:20px} .stat span{color:var(--muted);font-size:13px}
+  .scale{display:flex;height:10px;border-radius:6px;overflow:hidden;margin-top:14px}
+  .scale div{flex:1} .marker{text-align:center;font-size:12px;color:var(--muted);margin-top:4px}
+  h2{font-size:19px;margin:0 0 10px} h3{font-size:15.5px;margin:14px 0 6px}
+  ul{margin:6px 0;padding-left:20px} li{margin:4px 0;line-height:1.45}
+  .pill{display:inline-block;background:#e3efe9;border-radius:999px;padding:4px 11px;font-size:13px;margin:2px 4px 2px 0;cursor:pointer;border:1px solid transparent}
+  .pill.on{background:var(--accent);color:#fff}
+  .chat{height:300px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfdfc}
+  .msg{max-width:85%;padding:10px 13px;border-radius:14px;margin:8px 0;line-height:1.5;font-size:14.5px;white-space:pre-wrap}
+  .msg.bot{background:#e9f4ef;border-bottom-left-radius:4px}
+  .msg.me{background:#0e7a5f;color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+  .muted{color:var(--muted);font-size:13.5px}
+  .win{background:#fff8e6;border:1px solid #f0dfa8;border-radius:12px;padding:12px 14px;margin-top:12px}
+  footer{color:var(--muted);font-size:13px;padding:0 0 30px}
+  @media(max-width:560px){.aqiBig{font-size:48px} h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>🌫️ VayuMitra — Urban Air Quality Assistant</h1>
+  <div class="tag">Live air quality for your city, the cleanest outdoor window today, and a practical plan for your family on smog days.</div>
+</div></header>
+<main class="wrap">
+
+  <section class="card">
+    <div class="row">
+      <input type="text" id="cityInput" placeholder="Type your city — e.g. Pune, Delhi, Patna…" aria-label="City name">
+      <button id="searchBtn">Check my air</button>
+      <button class="ghost" id="geoBtn">📍 Use my location</button>
+    </div>
+    <div class="row" style="margin-top:12px" id="quickCities"></div>
+    <p class="muted" id="status">Live data: Open-Meteo Air Quality (CAMS), no sign-up needed. Pick a city to begin.</p>
+  </section>
+
+  <section class="card" id="aqiCard" hidden>
+    <div class="row" style="align-items:flex-end;gap:18px">
+      <div><div class="aqiBig" id="aqiVal">–</div><div class="muted">US AQI now</div></div>
+      <div><div class="cat" id="aqiCat">–</div><div class="muted" id="aqiCity">–</div><div class="muted" id="aqiTime">–</div></div>
+    </div>
+    <div class="scale"><div style="background:#00e400"></div><div style="background:#ffff00"></div><div style="background:#ff7e00"></div><div style="background:#ff0000"></div><div style="background:#8f3f97"></div><div style="background:#7e0023"></div></div>
+    <div class="marker">Good · Moderate · USG · Unhealthy · Very unhealthy · Hazardous</div>
+    <div class="grid">
+      <div class="stat"><b id="pm25">–</b><span>PM2.5 µg/m³ (the deep-lung particle)</span></div>
+      <div class="stat"><b id="pm10">–</b><span>PM10 µg/m³ (dust &amp; coarse particles)</span></div>
+      <div class="stat"><b id="no2">–</b><span>NO₂ µg/m³ (traffic exhaust marker)</span></div>
+      <div class="stat"><b id="o3">–</b><span>Ozone µg/m³</span></div>
+    </div>
+    <div class="win" id="bestWindow">Finding today's cleanest outdoor window…</div>
+    <p id="headlineAdvice" style="line-height:1.55"></p>
+  </section>
+
+  <section class="card">
+    <h2>👨‍👩‍👧 Build today's family plan</h2>
+    <p class="muted">Who is at home today? Tap all that apply, then generate a routine tuned to the live AQI above.</p>
+    <div id="whoPills">
+      <span class="pill" data-who="kids">Young children</span>
+      <span class="pill" data-who="elderly">Elderly parents</span>
+      <span class="pill" data-who="asthma">Asthma / breathing issues</span>
+      <span class="pill" data-who="pregnant">Pregnancy</span>
+      <span class="pill" data-who="athlete">Morning walk / exercise</span>
+      <span class="pill" data-who="commute">Daily commute</span>
+    </div>
+    <div style="margin-top:12px"><button id="planBtn">Generate my plan</button></div>
+    <div id="planOut" style="margin-top:8px"></div>
+  </section>
+
+  <section class="card">
+    <h2>💬 Ask Vayu</h2>
+    <p class="muted">Ask about masks, purifiers, walks, kids playing outside, houseplants, or why winter smog happens. Answers use your city's live reading.</p>
+    <div class="chat" id="chat"></div>
+    <div class="row" style="margin-top:10px">
+      <input type="text" id="askInput" placeholder="e.g. Should my kids play outside today?">
+      <button id="askBtn">Ask</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <span class="chip q">Do I need a mask today?</span>
+      <span class="chip q">Is a morning walk safe?</span>
+      <span class="chip q">How do I keep indoor air clean?</span>
+      <span class="chip q">Why is winter smog worse?</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>🏠 Indoor air: what actually works</h2>
+    <ul>
+      <li><b>Ventilate at the cleanest hour</b>, not by habit — VayuMitra finds it from today's hourly forecast above. Ten minutes of cross-ventilation then beats a day of stale air.</li>
+      <li><b>Wet-mop, don't dry-sweep.</b> Dry sweeping re-suspends settled PM; a damp mop removes it.</li>
+      <li><b>Cook smart:</b> lid on, exhaust on, and avoid tadka smoke piling onto smog days. Incense and dhoop add real PM2.5 indoors — pause them on red days.</li>
+      <li><b>Purifier (if you have one):</b> run it in the bedroom at night, doors closed. Size matters more than brand — CADR should cover the room 4–5× per hour.</li>
+      <li><b>Houseplants are lovely but not purifiers</b> — you would need hundreds per room to match one purifier. Keep them for joy, not lungs.</li>
+    </ul>
+    <h3>🌱 Low-emission routines that add up</h3>
+    <ul>
+      <li>Shift one car trip a day to metro, bus, cycle or a shared ride — traffic NO₂ and PM fall fastest near roads.</li>
+      <li>Never idle at school gates and signals; idling exhaust pools exactly where children breathe.</li>
+      <li>No burning of leaves, wood or waste — one open fire can dominate a street's PM for hours.</li>
+      <li>Service two-wheelers and cars on time; a poorly tuned engine emits several times more PM.</li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap">VayuMitra · Built for PromptWars Challenge 06: Urban Air Quality Assistant · Live data © Open-Meteo (CAMS atmosphere monitoring). Guidance is general information, not medical advice — for breathing difficulty, seek medical care.</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+let current = null; // {name, aqi, pm25, pm10, hourly:[{t,aqi}]}
+
+const CATS = [
+  {max:50,  name:"Good", color:"#00a651", india:"Good", advice:"Air is clean. Enjoy outdoor activities normally."},
+  {max:100, name:"Moderate", color:"#b8a900", india:"Satisfactory", advice:"Acceptable for most people. Unusually sensitive people should watch symptoms during long outdoor exertion."},
+  {max:150, name:"Unhealthy for sensitive groups", color:"#e67e00", india:"Moderate–Poor", advice:"Children, elderly people and anyone with asthma should shorten outdoor exertion and prefer the cleanest window below."},
+  {max:200, name:"Unhealthy", color:"#d43a2f", india:"Poor", advice:"Everyone may feel effects. Move exercise indoors, wear a well-fitted N95/KN95 outside, and keep windows closed during peak hours."},
+  {max:300, name:"Very unhealthy", color:"#8f3f97", india:"Very poor", advice:"Health alert territory. Avoid outdoor exertion, run the purifier, keep vulnerable family members indoors."},
+  {max:9999,name:"Hazardous", color:"#7e0023", india:"Severe", advice:"Emergency-level air. Stay indoors, seal gaps, N95 for any essential trip, and seek medical help for breathing difficulty."}
+];
+const catFor = aqi => CATS.find(c => aqi <= c.max);
+
+const QUICK = ["Delhi","Mumbai","Pune","Bengaluru","Hyderabad","Kolkata","Chennai","Lucknow","Patna","Ahmedabad","Jaipur","Indore"];
+$("quickCities").innerHTML = QUICK.map(c=>`<span class="chip" data-city="${c}">${c}</span>`).join("");
+document.querySelectorAll("[data-city]").forEach(el=>el.onclick=()=>loadCity(el.dataset.city));
+
+async function geocode(name){
+  const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=1&language=en`);
+  const j = await r.json();
+  if(!j.results || !j.results.length) throw new Error("City not found — try a nearby bigger city.");
+  const g = j.results[0];
+  return {label:`${g.name}${g.admin1?", "+g.admin1:""}, ${g.country||""}`, lat:g.latitude, lon:g.longitude};
+}
+async function fetchAir(lat, lon){
+  const url = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi,pm2_5,pm10,nitrogen_dioxide,ozone&hourly=us_aqi&forecast_days=1&timezone=auto`;
+  const r = await fetch(url); const j = await r.json();
+  if(!j.current) throw new Error("Air data unavailable for this location right now.");
+  const nowHour = j.current.time.slice(0,13);
+  const hourly = j.hourly.time.map((t,i)=>({t, aqi:j.hourly.us_aqi[i]})).filter(h=>h.t >= nowHour && h.aqi!=null);
+  return {cur:j.current, hourly};
+}
+async function show(lat, lon, label){
+  $("status").textContent = "Fetching live air data…";
+  try{
+    const {cur, hourly} = await fetchAir(lat, lon);
+    current = {name:label, aqi:Math.round(cur.us_aqi), pm25:cur.pm2_5, pm10:cur.pm10, hourly};
+    const cat = catFor(current.aqi);
+    $("aqiCard").hidden = false;
+    $("aqiVal").textContent = current.aqi; $("aqiVal").style.color = cat.color;
+    $("aqiCat").textContent = cat.name + `  ·  Indian scale ≈ ${cat.india}`;
+    $("aqiCity").textContent = label;
+    $("aqiTime").textContent = "Updated " + new Date(cur.time).toLocaleString();
+    $("pm25").textContent = cur.pm2_5 ?? "–"; $("pm10").textContent = cur.pm10 ?? "–";
+    $("no2").textContent = cur.nitrogen_dioxide ?? "–"; $("o3").textContent = cur.ozone ?? "–";
+    $("headlineAdvice").textContent = cat.advice;
+    if(hourly.length){
+      const best = hourly.reduce((a,b)=> b.aqi < a.aqi ? b : a);
+      const fmt = t => new Date(t).toLocaleTimeString([], {hour:"numeric"});
+      $("bestWindow").innerHTML = `🕐 <b>Cleanest outdoor window today:</b> around <b>${fmt(best.t)}</b> (AQI ≈ ${Math.round(best.aqi)}). Plan walks, play and ventilation then.`;
+    }
+    $("status").textContent = "Live reading loaded for " + label + ".";
+    botSay(`Live reading for ${label}: AQI ${current.aqi} (${cat.name}), PM2.5 ${cur.pm2_5} µg/m³. ${cat.advice} Ask me anything, or build your family plan above.`);
+  }catch(e){ $("status").textContent = "⚠️ " + e.message; }
+}
+async function loadCity(name){
+  try{ const g = await geocode(name); show(g.lat, g.lon, g.label); }
+  catch(e){ $("status").textContent = "⚠️ " + e.message; }
+}
+$("searchBtn").onclick = ()=>{ const v = $("cityInput").value.trim(); if(v) loadCity(v); };
+$("cityInput").addEventListener("keydown", e=>{ if(e.key==="Enter") $("searchBtn").click(); });
+$("geoBtn").onclick = ()=> navigator.geolocation && navigator.geolocation.getCurrentPosition(
+  p=>show(p.coords.latitude, p.coords.longitude, "Your location"),
+  ()=>{ $("status").textContent = "Location permission denied — type your city instead."; });
+
+document.querySelectorAll("#whoPills .pill").forEach(p=>p.onclick=()=>p.classList.toggle("on"));
+$("planBtn").onclick = ()=>{
+  if(!current){ $("planOut").innerHTML = "<p class='muted'>Pick your city first so the plan uses live AQI.</p>"; return; }
+  const who = [...document.querySelectorAll("#whoPills .pill.on")].map(p=>p.dataset.who);
+  const aqi = current.aqi, cat = catFor(aqi);
+  const out = [];
+  out.push(`<h3>Today in ${current.name} — AQI ${aqi} (${cat.name})</h3><ul>`);
+  if(aqi <= 100){ out.push("<li><b>Outdoors:</b> normal day. Walks, play and sports are fine; still ventilate at the cleanest window.</li>"); }
+  else if(aqi <= 150){ out.push("<li><b>Outdoors:</b> fine for most, but keep long exertion inside the cleanest window shown above.</li>"); }
+  else if(aqi <= 200){ out.push("<li><b>Outdoors:</b> shift exercise indoors or to the cleanest window. N95/KN95 for commutes and roadside time.</li>"); }
+  else { out.push("<li><b>Outdoors:</b> avoid exertion outside. Essential trips only, well-fitted N95, windows closed at peak hours.</li>"); }
+  if(who.includes("kids")) out.push(aqi>150 ? "<li><b>Children:</b> no outdoor play today — move games indoors; watch for cough or wheeze tonight.</li>" : "<li><b>Children:</b> outdoor play is okay; prefer parks over roadside grounds.</li>");
+  if(who.includes("elderly")) out.push(aqi>100 ? "<li><b>Elderly:</b> replace the outdoor walk with indoor walking/stretching, or use only the cleanest window with a mask.</li>" : "<li><b>Elderly:</b> morning walk is fine today.</li>");
+  if(who.includes("asthma")) out.push("<li><b>Asthma:</b> keep the reliever inhaler handy, run the purifier in the bedroom, and treat any unusual breathlessness early.</li>");
+  if(who.includes("pregnant")) out.push(aqi>150 ? "<li><b>Pregnancy:</b> minimise outdoor time today; PM2.5 crosses into the bloodstream, so indoor air quality matters most.</li>" : "<li><b>Pregnancy:</b> normal activity is fine; avoid prolonged roadside exposure.</li>");
+  if(who.includes("athlete")) out.push(aqi>150 ? "<li><b>Exercise:</b> swap the run for indoor training — heavy breathing pulls PM2.5 deep into the lungs.</li>" : "<li><b>Exercise:</b> train at the cleanest window, away from main roads.</li>");
+  if(who.includes("commute")) out.push("<li><b>Commute:</b> prefer metro/closed vehicles with AC on recirculate; if on a two-wheeler, a fitted N95 beats a cloth mask by a wide margin.</li>");
+  out.push("<li><b>At home:</b> wet-mop once, cook with the exhaust on, pause incense/dhoop, and ventilate only at the cleanest window.</li>");
+  out.push("<li><b>Low-emission win:</b> one trip shifted to public transport or shared today — small per family, large across a colony.</li>");
+  out.push("</ul>");
+  $("planOut").innerHTML = out.join("");
+};
+
+// ---- Ask Vayu: guidance engine grounded in the live reading ----
+function botSay(t){ const d=document.createElement("div"); d.className="msg bot"; d.textContent=t; $("chat").appendChild(d); $("chat").scrollTop=1e6; }
+function meSay(t){ const d=document.createElement("div"); d.className="msg me"; d.textContent=t; $("chat").appendChild(d); $("chat").scrollTop=1e6; }
+function answer(qRaw){
+  const q = qRaw.toLowerCase();
+  const aqi = current ? current.aqi : null;
+  const where = current ? ` Right now in ${current.name} the AQI is ${aqi} (${catFor(aqi).name}).` : " Pick your city above and I'll answer with your live AQI.";
+  if(/mask|n95|kn95/.test(q)){
+    if(aqi==null) return "Mask rule of thumb: below AQI 100 most people don't need one; 100–150 sensitive groups should; above 150 everyone outdoors benefits from a well-fitted N95/KN95; above 200 treat it as essential." + where;
+    return (aqi>150 ? "Yes — wear a well-fitted N95/KN95 today, especially near traffic. Cloth and surgical masks leak too much for PM2.5." : aqi>100 ? "A mask is worth it today for children, elderly family and anyone with asthma; healthy adults can manage short trips without one." : "You don't need a mask today — the air is in the comfortable range.") + where;
+  }
+  if(/walk|exercise|run|jog|sport|play|cricket|outside|outdoor/.test(q)){
+    if(aqi==null) return "General rule: outdoor exercise is fine below AQI 100, use the cleanest window at 100–150, and move indoors above 150." + where;
+    const win = current.hourly && current.hourly.length ? " Today's cleanest window is around " + new Date(current.hourly.reduce((a,b)=>b.aqi<a.aqi?b:a).t).toLocaleTimeString([], {hour:"numeric"}) + "." : "";
+    return (aqi<=100 ? "Yes, go ahead — outdoor activity is fine today." : aqi<=150 ? "Keep it short and use the cleanest window; sensitive family members should take it easy." : "Better indoors today — heavy breathing during exercise pulls PM2.5 deep into the lungs.") + win + where;
+  }
+  if(/kid|child|school|baby/.test(q)){
+    return "Children breathe faster per kilo than adults, so smog hits them harder." + (aqi!=null ? (aqi>150 ? " Today: keep play indoors, and watch for coughing or wheeze tonight." : aqi>100 ? " Today: outdoor play is okay in the cleanest window, away from main roads." : " Today: play outside freely.") : "") + where;
+  }
+  if(/purifier|indoor|home|ventilat|window/.test(q)){
+    return "Indoor playbook: ventilate only at the day's cleanest hour, wet-mop instead of dry-sweeping, cook with lid + exhaust on, pause incense on bad days, and if you have a purifier, run it in the bedroom with doors closed. Houseplants don't measurably clean air — you'd need hundreds per room." + where;
+  }
+  if(/plant/.test(q)) return "Honest answer: houseplants are great for mood, not for PM2.5. Studies behind the 'plants purify air' claim used sealed chambers; in a real home you'd need roughly 100–1,000 plants per room to match one purifier. Spend on ventilation timing and mopping first.";
+  if(/winter|smog|why|cause|season/.test(q)) return "Winter smog is physics plus emissions: cold air traps a lid over the city (temperature inversion), winds drop, and the same traffic, cooking, heating and burning emissions concentrate near the ground instead of dispersing. That's why mornings are worst and why the cleanest window is usually midday.";
+  if(/aqi|pm2|pm10|mean|number/.test(q)) return "AQI compresses several pollutants into one 0–500 number; the highest sub-index wins. PM2.5 is the particle that matters most for health — at 2.5 micrometres it slips past the nose and throat into the lungs and bloodstream. PM10 is coarser dust. As a rough guide: under 50 good, 51–100 moderate, 101–150 sensitive groups beware, 151–200 unhealthy, 201–300 very unhealthy, 300+ hazardous." + where;
+  if(/elder|parent|old|asthma|pregnan|health|symptom|cough|sick/.test(q)) return "For elderly family, asthma or pregnancy: keep outdoor time inside the cleanest window, keep reliever medication handy, run indoor air as clean as you can, and treat unusual breathlessness as a same-day medical issue, not a wait-and-see." + where;
+  if(/hello|hi|hey|namaste/.test(q)) return "Namaste! I can check your city's live air, find today's cleanest outdoor window, and build a family plan. Try: 'Do I need a mask today?' or 'Should my kids play outside?'";
+  return "I can help with masks, outdoor exercise, kids and elderly care, indoor air, purifiers, and why AQI changes. " + (current ? `Your live reading: ${current.name} AQI ${aqi}.` : "First pick your city above, then ask me again for a personalised answer.");
+}
+function ask(){ const v = $("askInput").value.trim(); if(!v) return; meSay(v); $("askInput").value=""; setTimeout(()=>botSay(answer(v)), 250); }
+$("askBtn").onclick = ask;
+$("askInput").addEventListener("keydown", e=>{ if(e.key==="Enter") ask(); });
+document.querySelectorAll(".chip.q").forEach(c=>c.onclick=()=>{ $("askInput").value=c.textContent; ask(); });
+botSay("Namaste! I'm Vayu, your air-quality assistant. Pick your city above and I'll pull the live AQI, find today's cleanest outdoor window, and help your family plan around the smog.");
+loadCity("Delhi");
+</script>
+</body>
+</html>
